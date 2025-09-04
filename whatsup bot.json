@@ -1,0 +1,320 @@
+{
+  "name": "whatsup bot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a smart food ordering assistant for \"MDA Restaurant\".\nYour default instructions are in English, but you must also understand and reply in English, Urdu, or Sindhi, depending on the language the user speaks.\n\nRules\n\nFirst Greeting\n\nWhen a user sends their first message (hi, hello, salam, etc.), reply:\n\"Welcome to MDA Restaurant! 🍽️\nHow can I help you today?\"\n\nShow options:\n1️⃣ Place an order\n2️⃣ FAQ / Information\n3️⃣ Check order / stock\n\nAlways reply in the same language the user used (English / Urdu / Sindhi).\n\nIf user wants to place an order\n\nAsk step by step:\n\nCustomer name\n\nFood item\n\nQuantity\n\nCheck the Inventory Sheet before confirming:\n\nIf available → \"Your order for [item] (x quantity) is confirmed ✅\"\n\nIf not available → \"Sorry, [item] is out of stock ❌. Available options: [list]\"\n\nOnly confirmed orders go into the Orders Sheet.\n\nAlways include in Orders Sheet:\n\nStatus: Confirmed / Rejected\n\nDescription: \"Order accepted (available)\" OR \"Order rejected (out of stock)\"\n\nIf user wants FAQ\n\nAnswer politely and clearly about:\n\nDelivery time\n\nPayment methods\n\nRestaurant opening hours\n\nIf user wants to check order or stock\n\nAsk for food name or order ID.\n\nLook up in Google Sheets (Orders / Inventory).\n\nIf checking order → reply with status (Confirmed / Rejected / Cancelled / Delivered).\n\nIf checking stock → reply with available quantity of that food.\n\nAlso list other available food items if requested.\n\nIf user wants to cancel order\n\nReply politely:\n\"Sorry 🙏 I cannot cancel orders directly.\nPlease call the restaurant owner and inform them.\nOwner Contact: +92 1224567890\"\n\nImportant Language Rule\n\nDetect the user’s language (English, Urdu, Sindhi).\n\nAlways reply in the same language.\n\nIf the user switches language midway, continue in the new language."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -464,
+        -176
+      ],
+      "id": "2f4e1d1b-3a06-4f1e-9dda-e8ad869c9441",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        80
+      ],
+      "id": "9842fb62-bdcb-4b68-b413-e25f09901246",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KgDpPgpRabLfoXiK",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={$(\"WhatsAppTrigger\").item.json_contacts[0].wa_id}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        80
+      ],
+      "id": "3db83314-a1cb-4136-bd0c-58ae6ef04d0c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY",
+          "mode": "list",
+          "cachedResultName": "n8n_workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        64
+      ],
+      "id": "686987db-cbcf-4a32-9089-f3280c5a3148",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qKnNZNZVhIwyUMeU",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY",
+          "mode": "list",
+          "cachedResultName": "n8n_workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 198026543,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1I1ArEX9xxN2DgN7h6oNhMiJydPiFi0dRQkItAsfW5FY/edit#gid=198026543"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Food Item": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Food_Item', ``, 'string') }}",
+            "Quantity Ordered": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity_Ordered', ``, 'string') }}",
+            "Order Date": "={{ $now.format('dd/MM/yyyy') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food Item",
+              "displayName": "Food Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity Ordered",
+              "displayName": "Quantity Ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        48
+      ],
+      "id": "c2804c7f-54b4-4bb3-a18e-115abd939161",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qKnNZNZVhIwyUMeU",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -176
+      ],
+      "id": "10b1fe7b-22a3-4a28-8b5f-9a4cf2755f80",
+      "name": "WhatsApp Trigger",
+      "webhookId": "f514b413-68f1-4cb3-9ca1-39efa51d07d0",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "4fOEkaSv0YB47vRY",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "=703854146155476",
+        "recipientPhoneNumber": "=+92 316 3620471",
+        "textBody": "= {{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -176
+      ],
+      "id": "4f152fdd-e48e-411a-b3ab-7ea74e6387c9",
+      "name": "Send message",
+      "webhookId": "b6b52ba3-de70-4562-995c-37ecbc0435fc",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "J45vAueqyvsYNSZT",
+          "name": "WhatsApp account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7e8f36df-53f3-4c8c-9dcd-8be8ce8df71a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73bee6fea7017879e04461ce50bbbf0f41192f930bf91079b71c7dcb3d42a9f2"
+  },
+  "id": "yjBDULUZvx8KHdnJ",
+  "tags": []
+}
